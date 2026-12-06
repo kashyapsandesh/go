@@ -4,9 +4,7 @@ import (
 	"context"
 	"flag"
 
-	"go.laravel.com/config"
 	"go.laravel.com/console"
-	"go.laravel.com/db"
 	"go.laravel.com/str"
 
 	"app/database/migrations"
@@ -32,9 +30,7 @@ func (m *MigrateRollback) Run(ctx context.Context, c *console.Console) error {
 	if err := confirmInProduction(ctx, c, m.force); err != nil {
 		return err
 	}
-	if m.database != "" {
-		ctx = db.Connection(ctx, m.database)
-	}
+	ctx = withDatabase(ctx, m.database)
 
 	rolled, err := migrations.Rollback(ctx, migrations.All, m.step, func(name string) {
 		c.Step("Rolling back `" + name + "`...")
@@ -46,25 +42,6 @@ func (m *MigrateRollback) Run(ctx context.Context, c *console.Console) error {
 		c.Info("Nothing to roll back.")
 	default:
 		c.Successf("%d %s rolled back.", rolled, str.Plural("migration", rolled))
-	}
-
-	return nil
-}
-
-func confirmInProduction(ctx context.Context, c *console.Console, force bool) error {
-	if force || config.From(ctx).App.Env != config.Production {
-		return nil
-	}
-
-	c.Warn("The application is in production.")
-	confirmed, err := c.Confirm(ctx, "Are you sure you want to run this command?", false)
-	if err != nil {
-		return err
-	}
-	if !confirmed {
-		c.Info("Command cancelled.")
-
-		return console.Exit(1)
 	}
 
 	return nil
