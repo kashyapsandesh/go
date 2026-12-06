@@ -7,4 +7,5 @@ var All = []laravel.Command{
 	&MigrateRollback{},
 	&MigrateReset{},
 	&MigrateRefresh{},
+	&DBWipe{},
 }
