@@ -8,4 +8,8 @@ var All = []laravel.Command{
 	&MigrateReset{},
 	&MigrateRefresh{},
 	&DBWipe{},
+	&MakeModel{},
+	&MakeHandler{},
+	&MakeSeeder{},
+	&MakeFactory{},
 }
