@@ -6,34 +6,30 @@ import (
 	"fmt"
 	"io/fs"
 	"path/filepath"
-	"strings"
 
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/console"
-	"go.laravel.com/str"
 )
 
 // MakeHandler scaffolds a resource handler package under handlers/.
 type MakeHandler struct{}
 
 func (*MakeHandler) Name() string        { return "make:handler" }
-func (*MakeHandler) Description() string { return "Create a resource handler package" }
+func (*MakeHandler) Description() string { return "Create an Inertia resource handler package" }
 
 func (*MakeHandler) Arguments() []laravel.Argument {
-	return []laravel.Argument{{Name: "NAME", Description: "The handler package name, such as posts", Required: true}}
+	return []laravel.Argument{{Name: "NAME", Description: "The resource name, such as posts or Post", Required: true}}
 }
 
 func (*MakeHandler) Run(ctx context.Context, c *console.Console) error {
-	raw := strings.TrimSpace(c.Args[0])
-	pkg := str.Snake(str.Studly(raw))
-	if pkg == "" || strings.Contains(pkg, "/") {
-		return fmt.Errorf("handler name `%s` must be a single package name", raw)
+	pkg, _, _, page, err := resourceNames(c.Args[0])
+	if err != nil {
+		return err
 	}
 
 	base := config.From(ctx).App.BasePath
 	path := filepath.Join(base, "handlers", pkg, pkg+".go")
-	page := str.Studly(pkg)
 	source := fmt.Sprintf(`package %s
 
 import (
@@ -78,6 +74,7 @@ func Destroy(r *web.Request) *web.Response {
 
 	c.Success("Handler created at `" + displayPath(base, path) + "`.")
 	c.Info("Wire the handler into routes/web.go when you are ready.")
+	c.Info("For JSON APIs, prefer: laravel make:api " + c.Args[0])
 
 	return nil
 }

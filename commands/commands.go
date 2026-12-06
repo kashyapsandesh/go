@@ -10,6 +10,9 @@ var All = []laravel.Command{
 	&DBWipe{},
 	&MakeModel{},
 	&MakeHandler{},
+	&MakeRequest{},
+	&MakeResource{},
+	&MakeAPI{},
 	&MakeSeeder{},
 	&MakeFactory{},
 }

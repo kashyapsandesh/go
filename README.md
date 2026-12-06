@@ -44,12 +44,15 @@ Migrations in this app register optional `Down` functions alongside `Up`. Regist
 
 ```shell
 laravel make:model Post       # models/post.go
-laravel make:handler posts    # handlers/posts/posts.go (resource CRUD stubs)
+laravel make:handler posts    # Inertia CRUD handlers under handlers/posts/
+laravel make:request posts    # Store/Update request structs + validation rules
+laravel make:resource posts   # JSON response DTO (API resource)
+laravel make:api posts        # Full API stack: requests → validation → handlers → resource
 laravel make:seeder Posts     # database/seeders/posts.go
 laravel make:factory Post     # database/factories/post.go
 ```
 
-These mirror PHP Artisan `make:*` workflows for Laravel for Go’s layout. Wire handlers into `routes/`, and register seeders in `database/seeders/seeders.go`, after generating them.
+`make:api` follows the usual Laravel for Go flow: typed request structs with `Rules()`, lean handlers that call `r.Validate[...]()` and return `web.JSON(...)` through a response resource. Wire `route.Resource(...)` into `routes/api.go` (or `routes/web.go` for Inertia handlers), and register seeders in `database/seeders/seeders.go`.
 
 List every available command with:
 

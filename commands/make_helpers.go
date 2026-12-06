@@ -60,3 +60,26 @@ func unexported(name string) string {
 
 	return strings.ToLower(name[:1]) + name[1:]
 }
+
+// resourceNames turns "posts" or "Post" into the handler package, model type,
+// route parameter, and Studly page/resource name used by the make:* scaffolds.
+func resourceNames(raw string) (pkg, model, param, studly string, err error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return "", "", "", "", errors.New("name is required")
+	}
+	if strings.Contains(raw, "/") {
+		return "", "", "", "", fmt.Errorf("name `%s` must be a single resource name", raw)
+	}
+
+	studly = str.Studly(raw)
+	if !exportedName.MatchString(studly) {
+		return "", "", "", "", fmt.Errorf("name `%s` must start with a letter and contain only letters and digits", raw)
+	}
+
+	pkg = str.Snake(str.Plural(studly))
+	model = str.Singular(studly)
+	param = str.Snake(model)
+
+	return pkg, model, param, studly, nil
+}
